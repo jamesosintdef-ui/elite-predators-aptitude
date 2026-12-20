@@ -11,6 +11,7 @@ from reportlab.pdfgen.canvas import Canvas
 
 from .formatting import duration
 from .questions import DOMAINS, PER_DOMAIN, SIZE
+from .scoring import LABEL, LIMITS, RULE, USE, score_text
 
 INK = "#10282C"
 GOLD = "#E7B46D"
@@ -138,13 +139,14 @@ def render(a, sample=False):
         label(c, x, 646, value, 11, INK, "Courier-Bold")
     block(c, 44, 627, w - 88, 1, "#CFD8D1")
     for x, title, value in [
-        (44, "Correct", f"{a.correct} / {SIZE}"),
-        (200, "Accuracy", f"{a.correct / SIZE:.0%}"),
-        (326, "Time used", duration(a.finished - a.started)),
-        (462, "Unanswered", str(a.skipped)),
+        (44, LABEL, score_text(a.correct, a.skipped)),
+        (182, "Correct", f"{a.correct} / {SIZE}"),
+        (297, "Accuracy", f"{a.correct / SIZE:.0%}"),
+        (384, "Time used", duration(a.finished - a.started)),
+        (483, "Unanswered", str(a.skipped)),
     ]:
-        label(c, x, 574, value, 29, GREEN if x == 44 else INK, "Helvetica-Bold")
-        label(c, x, 552, title, 11, GREY)
+        label(c, x, 574, value, 26, GREEN if x == 44 else INK, "Helvetica-Bold")
+        label(c, x, 552, title, 10, GREY)
     block(c, 44, 530, w - 88, 1, "#CFD8D1")
     label(c, 44, 491, "Section breakdown", 22, INK, "Times-Bold")
     label(c, w - 44, 491, "CORRECT", 8, GREY, "Helvetica-Bold", True)
@@ -161,23 +163,16 @@ def render(a, sample=False):
 
     for i, line in enumerate(simpleSplit(a.advice, "Helvetica", 12, w - 125)):
         label(c, 60, 263 - 16 * i, line, 12)
-    label(c, 44, 191, "Reading this result", 15, INK, "Times-Bold")
-    label(
-        c,
-        44,
-        169,
-        "Each correct answer earns one point. Skipped and timed-out items earn zero.",
-        10,
-        GREY,
-    )
-    label(
-        c,
-        44,
-        153,
-        "This practice test has no population norms. It cannot establish IQ or occupational fitness.",
-        10,
-        GREY,
-    )
+    label(c, 44, 198, "Scoring and limits of use", 15, INK, "Times-Bold")
+    for i, line in enumerate(
+        (
+            RULE,
+            "A score of 100 means eight correct answers. Answer at least one question to get a score.",
+            LIMITS,
+            USE,
+        )
+    ):
+        label(c, 44, 178 - i * 15, line, 10, GREY)
     block(c, 44, 114, w - 88, 1, "#CFD8D1")
     label(c, 44, 86, "Digitally signed   /   Elite Predators", 12, INK, "Helvetica-Bold")
     label(

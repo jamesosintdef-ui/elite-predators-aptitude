@@ -21,9 +21,10 @@ from telegram.ext import (
 )
 
 from . import store
-from .formatting import question, review, summary
+from .formatting import DISCLAIMER, question, review, summary
 from .questions import LIMIT, SIZE, load_private
 from .report import signed
+from .scoring import LIMITS, USE
 
 COVER = Path(__file__).parent / "static" / "cover.png"
 log = logging.getLogger(__name__)
@@ -59,7 +60,7 @@ async def home(update, context):
             "Trace a source, read a map and test a claim against the evidence. No specialist knowledge required.\n\n"
             "Choose one answer per item. Answers lock on selection. The clock keeps running if you leave.\n\n"
             "Everyone gets a written breakdown and explanations. VIP members also receive a digitally signed PDF.\n\n"
-            "<i>Reasoning practice only. No standardized IQ score.</i>   /privacy"
+            f"<i>IQ-style practice score. {LIMITS}</i>\n{USE}\n/disclaimer   ·   /privacy"
         ),
         reply_markup=menu(),
     )
@@ -160,6 +161,8 @@ async def command(update, context):
                 context,
                 "No unused membership found. Check your code or use /paysupport.",
             )
+    elif name == "/disclaimer":
+        await show(uid, context, DISCLAIMER)
     elif name == "/privacy":
         await show(
             uid,
@@ -262,6 +265,7 @@ async def setup(app):
             ("result", "Latest result"),
             ("report", "Signed VIP copy"),
             ("vip", "Membership status"),
+            ("disclaimer", "Scoring and limits of use"),
             ("privacy", "Saved data"),
             ("erase", "Erase tests"),
             ("paysupport", "Member support"),
@@ -293,6 +297,7 @@ def main():
                 "result",
                 "vip",
                 "report",
+                "disclaimer",
                 "privacy",
                 "redeem",
                 "erase",

@@ -10,6 +10,7 @@ from dotenv import load_dotenv
 from flask import Flask, abort, jsonify, render_template, request
 
 from . import store
+from .scoring import LIMITS, SIGNATURE, USE
 
 load_dotenv()
 app = Flask(__name__)
@@ -59,6 +60,9 @@ def index():
     cfg = settings()
     return render_template(
         "index.html",
+        limits=LIMITS,
+        use=USE,
+        signature=SIGNATURE,
         price=cfg[0] // 100 if cfg else None,
         days=cfg[1] if cfg else None,
         support=os.getenv("SUPPORT"),

@@ -6,7 +6,13 @@ A private-chat Telegram bot for analytical reasoning practice. A 16-minute sitti
 
 **Standard** participants get a written breakdown, practice advice and a question-by-question review. **VIP** members also receive a signed PDF at completion and can retrieve it with `/report`. A report ID identifies the sitting without publishing a Telegram ID.
 
-The score is the number correct out of 16. Skips and timeouts earn zero. These questions have no representative norms, reliability estimates or validation for individual decisions. Do not convert scores into IQ values, percentiles or selection recommendations. The two difficulty levels reflect author judgment. Pilot unseen items, review distractors and examine item performance and fairness before considering formal use.
+## IQ-style practice score
+
+Both membership levels see the same raw result and practice score. The scale starts at 60 and adds five points per correct response. For example, 13/16 gives 125 practice points. An unanswered sitting shows N/A. Incorrect, skipped and timed-out items add zero. The 60–140 range is a design choice. A score of 100 means eight correct answers and says nothing about a population average.
+
+Use `/disclaimer` for scoring, permitted use and report limitations. Results are for personal practice only. They cannot establish IQ, a diagnosis or suitability for employment, education or military service. A PDF signature verifies the file and issuer only. Have local counsel review consumer notices, privacy and payment terms before launch.
+
+These questions have no representative norms, reliability estimates or validation for individual decisions. Do not convert scores into IQ values, percentiles or selection recommendations. The two difficulty levels reflect author judgment. Pilot unseen items, review distractors and examine item performance and fairness before considering formal use.
 
 ## Run locally
 

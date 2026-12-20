@@ -7,6 +7,7 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader
 
 from .questions import BANK, DOMAINS, LIMIT, PER_DOMAIN
+from .scoring import LABEL, LIMITS, RULE, USE, score_text
 
 HERE = Path(__file__).parent
 
@@ -23,6 +24,11 @@ if __name__ == "__main__":
         domains=DOMAINS,
         limit=LIMIT,
         count=PER_DOMAIN,
+        points=[score_text(n, 0) for n in range(len(DOMAINS) * PER_DOMAIN + 1)],
+        score_label=LABEL,
+        limits=LIMITS,
+        rule=RULE,
+        use=USE,
         cover=image("cover.png"),
         avatar=image("avatar.png"),
     )

@@ -38,6 +38,7 @@ h1{font:700 32px Georgia,serif;margin:0 0 8px}
 <footer>Offline preview &nbsp; · &nbsp; No personal data collected</footer>
 </main>
 <script>
+const points={{points|tojson}};
 const bank={{items|tojson}}, domains={{domains|tojson}}, count={{count}}, limit={{limit}};
 const keys=Object.keys(domains), total=keys.length*count;
 const body=document.getElementById('content'), nav=document.querySelector('nav');
@@ -71,7 +72,7 @@ function page(html,rows,cover=false){
   window.scrollTo(0,0);
 }
 function home(){
-  page('<b>16 questions &nbsp; · &nbsp; 16 minutes</b><p>Trace a source, read a map and test a claim against the evidence. No specialist knowledge required.</p><p>Choose one answer per item. Answers lock on selection. The clock keeps running if you leave.</p><small>See your score and review the reasoning behind each answer. This exercise has no standardized IQ score.</small>',
+  page('<b>16 questions &nbsp; · &nbsp; 16 minutes</b><p>Trace a source, read a map and test a claim against the evidence. No specialist knowledge required.</p><p>Choose one answer per item. Answers lock on selection. The clock keeps running if you leave.</p><small>{{score_label}}. {{limits}} {{use}}</small><details><summary>Scoring rules</summary><small>{{rule}} A score of 100 means eight correct answers. Answer at least one question to get a score.</small></details>',
       [[['Begin test',begin,true]]],true);
 }
 function begin(){
@@ -111,9 +112,9 @@ function results(){
   const skipped=total-answers.filter(Boolean).length;
   const advice=n===total?'Perfect run. Try a fresh set and explain each choice before selecting it.':
     skipped>=total/2?'Aim for one minute per item. Skip a difficult item before it slows the next one.':domains[weak][1];
-  page('<h1>'+n+' / '+total+' correct</h1><small>'+Math.round(n*100/total)+'% accuracy &nbsp; · &nbsp; '+time(elapsed)+' elapsed &nbsp; · &nbsp; '+skipped+' unanswered</small><br>'+
+  page('<b>{{score_label}}</b><h1>'+(skipped===total?'N/A':points[n])+'</h1><small>{{limits}}</small><p><b>'+n+' / '+total+' correct</b></p><small>'+Math.round(n*100/total)+'% accuracy &nbsp; · &nbsp; '+time(elapsed)+' elapsed &nbsp; · &nbsp; '+skipped+' unanswered</small><br>'+
     keys.map(k=>'<div class="metric">'+domains[k][0]+'<b>'+score[k]+' / '+count+'</b></div>').join('')+
-    '<p><b>Practice note</b><br>'+advice+'</p><small>This result describes this sitting only.</small>',
+    '<p><b>Practice note</b><br>'+advice+'</p><small>{{rule}} {{use}}</small>',
     [[['Review answers',()=>review(0),true]],[['New test',home]]]);
 }
 function review(i){
