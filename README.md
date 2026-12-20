@@ -72,3 +72,14 @@ The included practice questions and keys are public. For fresh private sittings,
 ```
 
 SQLite holds Telegram IDs, responses, times, order IDs, payment references and membership expiry. The bot retains the active sitting and ten completed results per account. Erasing tests preserves financial records and access. Protect the database, restrict log access, publish an appropriate retention policy and handle deletion requests through the support contact. Results already delivered remain in Telegram until removed there.
+
+## Branding
+
+The [EP vector artwork](fieldtest/static/elite-predators.svg) is a redraw of the channel logo. The report and welcome card use both paths. The Telegram avatar uses the monogram so the letters stay clear at small sizes. To rebuild the static PNGs with Poppler and refresh the offline demo, run the following from the project root.
+
+```sh
+python -m fieldtest.sample
+pdftocairo -singlefile -png -r 144 output/cover.pdf fieldtest/static/cover
+pdftocairo -singlefile -png -r 144 output/avatar.pdf fieldtest/static/avatar
+python -m fieldtest.preview
+```

@@ -41,7 +41,7 @@ if (pay) pay.onclick = async () => {
     el('reference').textContent = 'Order  ·  ' + order.order;
     const checkout = new Razorpay({
       key:order.key, order_id:order.order, amount:order.amount, currency:'INR',
-      name:'Elite Predators', description:order.days + ' days of VIP membership',
+      name:'Elite Predators', image:location.origin + '/static/avatar.png', description:order.days + ' days of VIP membership',
       theme:{color:'#15685d'},
       config:{display:{blocks:{upiOnly:{name:'UPI',instruments:[{method:'upi'}]}},
         sequence:['block.upiOnly'],preferences:{show_default_blocks:false}}},

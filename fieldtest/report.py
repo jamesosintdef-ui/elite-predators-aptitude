@@ -4,7 +4,12 @@ import math
 import os
 from datetime import UTC, datetime
 from io import BytesIO
+from pathlib import Path
+from xml.etree import ElementTree
 
+from reportlab.graphics.renderPDF import draw
+from reportlab.graphics.shapes import Drawing
+from reportlab.graphics.svgpath import SvgPath
 from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen.canvas import Canvas
@@ -31,26 +36,32 @@ def block(c, x, y, w, h, color):
     c.rect(x, y, w, h, stroke=0, fill=1)
 
 
-def mark(c, x, y, scale):
+# The two paths share the supplied 640-unit logo coordinate system.
+LOGO = ElementTree.parse(Path(__file__).parent / "static" / "elite-predators.svg")
+BLACK = "#000000"
+
+
+def mark(c, x, y, width, *, monogram=False):
+    """Place the white artwork directly in the PDF, preserving vector edges."""
+    art = Drawing(640, 640)
+    white = HexColor("#FFFFFF")
+    for element in LOGO.findall("{http://www.w3.org/2000/svg}path"):
+        lettering = element.get("id") == "wordmark"
+        if lettering and monogram:
+            continue
+        art.add(
+            SvgPath(
+                element.attrib["d"],
+                fillColor=None if lettering else white,
+                strokeColor=white if lettering else None,
+                strokeWidth=float(element.get("stroke-width", "0")),
+            )
+        )
     c.saveState()
     c.translate(x, y)
-    c.scale(scale, scale)
-    for side in (1, -1):
-        c.saveState()
-        c.scale(side, 1)
-        for points, fill in [
-            ([(0, 8), (39, 24), (28, 8), (6, 1), (0, -9)], PAPER),
-            ([(10, -2), (27, 4), (9, -17)], GOLD),
-            ([(0, -12), (5, -6), (0, -27)], GOLD),
-        ]:
-            p = c.beginPath()
-            p.moveTo(*points[0])
-            for pt in points[1:]:
-                p.lineTo(*pt)
-            p.close()
-            c.setFillColor(HexColor(fill))
-            c.drawPath(p, stroke=0, fill=1)
-        c.restoreState()
+    scale = width / (365 if monogram else 484)
+    c.scale(scale, -scale)
+    draw(art, c, -328, -259.25 if monogram else -301.65)
     c.restoreState()
 
 
@@ -58,7 +69,7 @@ def contours(c, x, y):
     c.saveState()
     c.translate(x, y)
     c.setLineWidth(0.6)
-    c.setStrokeColor(HexColor("#345155"))
+    c.setStrokeColor(HexColor("#272A2B"))
     for j in range(25):
         p = c.beginPath()
         for i in range(201):
@@ -76,15 +87,17 @@ def contours(c, x, y):
 
 def banner(path):
     c = Canvas(str(path), pagesize=(600, 232))
-    block(c, 0, 0, 600, 232, INK)
-    contours(c, 483, 114)
+    block(c, 0, 0, 600, 232, BLACK)
+    contours(c, 477, 116)
+    c.setFillColor(HexColor(BLACK))
+    c.circle(477, 116, 84, stroke=0, fill=1)
     c.setStrokeColor(HexColor(GOLD))
     for deg in range(0, 360, 5):
         angle = math.radians(deg)
         d, e = math.sin(angle), math.cos(angle)
         r = 85 if deg % 45 == 0 else 90
         c.line(477 + r * d, 116 + r * e, 477 + 93 * d, 116 + 93 * e)
-    mark(c, 477, 116, 1.48)
+    mark(c, 477, 116, 139)
     label(c, 33, 184, "E L I T E   P R E D A T O R S", 13, GOLD, "Helvetica-Bold")
     label(c, 29, 99, "Field Test", 68, PAPER, "Times-Bold")
     label(c, 34, 62, "Analytical reasoning", 19, PAPER)
@@ -99,14 +112,16 @@ def render(a, sample=False):
     c.setTitle("Field Test | Individual performance report")
     c.setAuthor("Elite Predators")
     block(c, 0, 0, w, h, PAPER)
-    block(c, 0, h - 144, w, 144, INK)
+    block(c, 0, h - 144, w, 144, BLACK)
     c.saveState()
     clip = c.beginPath()
     clip.rect(0, h - 144, w, 144)
     c.clipPath(clip, stroke=0)
     contours(c, 510, 772)
     c.restoreState()
-    mark(c, 505, 771, 1.24)
+    c.setFillColor(HexColor(BLACK))
+    c.circle(495, 770, 68, stroke=0, fill=1)
+    mark(c, 495, 770, 112)
     label(
         c,
         43,
@@ -223,6 +238,6 @@ def signed(a, signer=None, sample=False):
 
 def avatar(path):
     c = Canvas(str(path), pagesize=(400, 400))
-    block(c, 0, 0, 400, 400, INK)
-    mark(c, 200, 200, 3.7)
+    block(c, 0, 0, 400, 400, BLACK)
+    mark(c, 200, 200, 298, monogram=True)
     c.save()
