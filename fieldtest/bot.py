@@ -22,6 +22,7 @@ from telegram.ext import (
 
 from . import store
 from .formatting import DISCLAIMER, question, review, summary
+from .preflight import verify
 from .questions import LIMIT, SIZE, load_private
 from .report import signed
 from .scoring import LIMITS, USE
@@ -258,6 +259,7 @@ async def expire(context):
 
 
 async def setup(app):
+    await verify(app.bot)
     await app.bot.set_my_commands(
         [
             ("start", "Field Test overview"),

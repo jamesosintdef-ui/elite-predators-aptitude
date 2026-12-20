@@ -1,0 +1,5 @@
+**
+!requirements.txt
+!fieldtest/*.py
+!fieldtest/static/*.png
+!fieldtest/static/*.svg

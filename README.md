@@ -14,6 +14,10 @@ Use `/disclaimer` for scoring, permitted use and report limitations. Results are
 
 These questions have no representative norms, reliability estimates or validation for individual decisions. Do not convert scores into IQ values, percentiles or selection recommendations. The two difficulty levels reflect author judgment. Pilot unseen items, review distractors and examine item performance and fairness before considering formal use.
 
+## Deploy on a private VPS
+
+Use the [VPS guide](deploy/README.md) for a Docker Compose deployment with a private token prompt, persistent test history and automatic restarts.
+
 ## Run locally
 
 Use Python 3.12 and a persistent local filesystem. No Telegram or Razorpay account is needed for the tests or sample.
