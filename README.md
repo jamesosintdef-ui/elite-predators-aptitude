@@ -45,6 +45,15 @@ The sample creates `output/sample.pdf` with an ephemeral self-signed certificate
 | /privacy, /erase | Inspect retention or remove current and completed tests. |
 | /paysupport | Find the operator's support contact. |
 
+## Telegram pilot on Railway
+
+The root `railway.toml` starts one polling worker from the GitHub source. Use a dedicated BotFather bot and stop any other poller for that token first. A public domain, HTTP health check and payment keys are unnecessary for this pilot.
+
+1. Attach persistent storage at `/data`, set `DATABASE=/data/fieldtest.sqlite`, and keep the replica count at one. Leave sleeping disabled for continuous polling.
+2. In the service variables, set `BOT_TOKEN` as a sealed secret. Never paste it in an issue, chat, build command or tracked file. Use a public support handle in `SUPPORT` if available. Leave sales disabled.
+3. Deploy and check the startup log for the expected bot username. In a private chat send `/start`, choose **Begin or resume**, answer one item and send `/test` to verify resume. Finish the test, check **Review answers**, then check `/result`, `/disclaimer` and `/vip`. Confirm that `/report` does not issue a PDF for a standard account. Recheck `/result` after a restart to verify storage.
+4. This worker runs only the bot. Before deploying the separate checkout, plan shared database access. Separate Railway services cannot mount the same SQLite volume simultaneously.
+
 ## Signing and membership
 
 Provide an encrypted PKCS#12 certificate and private key to the **bot worker only** using `SIGNING_P12` and `SIGNING_PASSWORD`. Use an issuer trusted by intended readers or distribute the public certificate separately for explicit trust. Signatures attest to the issued file. They do not establish the test taker's identity. A failed signature never falls back to an unsigned PDF.

@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 from telegram import InlineKeyboardButton as Button
 from telegram import InlineKeyboardMarkup as Keyboard
 from telegram.constants import ChatType
-from telegram.error import BadRequest, TelegramError
+from telegram.error import BadRequest, InvalidToken, TelegramError
 from telegram.ext import (
     Application,
     CallbackQueryHandler,
@@ -272,6 +272,7 @@ async def setup(app):
         ]
     )
     app.job_queue.run_repeating(expire, interval=10, first=1)
+    print(f"Telegram commands registered for @{app.bot.username}", flush=True)
 
 
 async def error(update, context):
@@ -280,11 +281,14 @@ async def error(update, context):
 
 def main():
     load_dotenv()
+    token = os.getenv("BOT_TOKEN", "").strip()
+    if not token:
+        raise SystemExit("Set BOT_TOKEN in the worker secret settings before starting.")
     load_private(os.getenv("PRIVATE_BANK"))
     store.init()
     app = (
         Application.builder()
-        .token(os.environ["BOT_TOKEN"])
+        .token(token)
         .defaults(Defaults(parse_mode="HTML"))
         .post_init(setup)
         .build()
@@ -318,4 +322,10 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except InvalidToken:
+        # Telegram library exceptions may include the token in the error message.
+        raise SystemExit(
+            "Invalid BOT_TOKEN. Check the worker secret in your host settings."
+        ) from None

@@ -1,0 +1,5 @@
+# Long-polling Telegram worker. No public HTTP listener is needed.
+[deploy]
+startCommand = "python -m fieldtest.bot"
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 3
