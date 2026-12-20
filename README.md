@@ -18,8 +18,11 @@ python3.12 -m venv .venv
 python -m pip install -r requirements.txt
 python -m pytest -q
 python -m fieldtest.sample
+python -m fieldtest.preview
 cp .env.example .env
 ```
+
+Open `output/field-test.html` in a browser for an offline walkthrough. It simulates the timed test and answer review using the public practice bank. Telegram renders its own native message styling.
 
 The sample creates `output/sample.pdf` with an ephemeral self-signed certificate. With Poppler, `pdfsig output/sample.pdf` verifies file integrity. Expect an unknown issuer for this sample. The private key is discarded.
 

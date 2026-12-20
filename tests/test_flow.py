@@ -225,3 +225,49 @@ def test_private_chat_flow(monkeypatch):
     q.from_user.id = 2
     click(f"pdf:{a.id}")
     context.bot.send_document.assert_awaited_once()
+
+
+def test_encrypted_production_path(tmp_path, monkeypatch):
+    import secrets
+
+    from cryptography import x509
+    from cryptography.hazmat.primitives import serialization as ser
+    from cryptography.hazmat.primitives.serialization import pkcs12
+
+    demo = demo_signer()
+    key = ser.load_der_private_key(demo.signing_key.dump(), password=None)
+    cert = x509.load_der_x509_certificate(demo.signing_cert.dump())
+    password = secrets.token_urlsafe(24)
+    path = tmp_path / "sample.p12"
+    path.write_bytes(
+        pkcs12.serialize_key_and_certificates(
+            b"test", key, cert, None, ser.BestAvailableEncryption(password.encode())
+        )
+    )
+    monkeypatch.setenv("SIGNING_P12", str(path))
+    monkeypatch.setenv("SIGNING_PASSWORD", password)
+    signature = PdfFileReader(BytesIO(signed(specimen()))).embedded_signatures[0]
+    assert signature.signer_cert.dump() == demo.signing_cert.dump()
+
+
+def test_private_question_bank(tmp_path, monkeypatch):
+    from fieldtest import questions
+
+    monkeypatch.setattr(questions, "BANK", BANK.copy())
+    monkeypatch.setattr(questions, "POOL", set(BANK))
+    path = tmp_path / "private.json"
+    records = [
+        {
+            "key": f"{d}-{tier}-private{i}",
+            "prompt": "Example",
+            "answers": "1|2|3|4",
+            "why": "Example",
+        }
+        for d in DOMAINS
+        for tier in (1, 2)
+        for i in (1, 2)
+    ]
+    path.write_text(json.dumps(records))
+    questions.load_private(path)
+    assert all("private" in key for key, _ in draw())
+    assert set(BANK).issubset(questions.BANK)

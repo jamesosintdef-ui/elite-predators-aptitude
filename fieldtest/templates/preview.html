@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elite Predators · Field Test / Practice</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101e21;color:#edf3f0;font:16px/1.45 system-ui,sans-serif}
+main{width:min(100%,500px);margin:3vh auto}
+header{display:flex;gap:14px;padding:12px 18px;align-items:center;border-bottom:1px solid #355053}
+header img{border-radius:50%;width:46px;border:1px solid #59736e}
+small{display:block;color:#a8bebc}
+article{background:#faf9f4;color:#142c30;margin:16px 12px 6px;border-radius:14px 14px 14px 3px;overflow:hidden}
+article img{display:block;width:100%}
+section{padding:20px}
+p{margin:12px 0}
+section :last-child{margin-bottom:0}
+section small{color:#486360}
+nav{margin:0 12px 14px;display:grid;gap:5px}
+.row{display:flex;gap:5px}
+button{cursor:pointer;flex:1;background:#274447;color:white;min-height:48px;border:0;border-radius:7px;font:inherit;font-weight:600}
+button:hover, button:focus-visible{background:#375b60}
+.primary{background:#dfb775;color:#10282c}
+.primary:hover,.primary:focus-visible{background:#f0c580}
+footer{text-align:center;font-size:12px;color:#98b3b5;letter-spacing:.04em}
+.metric{display:flex;justify-content:space-between;border-bottom:1px solid #d4dfd8;padding:8px 0;gap:5px}
+.metric b{white-space:nowrap}
+.option{display:flex;gap:16px;padding:5px 0}
+.option b{color:#16675e}
+time{font:14px monospace;color:#16675e}
+h1{font:700 32px Georgia,serif;margin:0 0 8px}
+@media(max-width:520px){main{margin:0 auto}footer{padding-bottom:18px}}
+</style>
+<main>
+<header><img src="{{avatar}}" alt=""><div><b>Elite Predators | Field Test</b><small>Practice session</small></div></header>
+<article><img src="{{cover}}" alt="Field Test" id="cover"><section aria-live="polite" id="content"></section></article>
+<nav></nav>
+<footer>Offline preview &nbsp; · &nbsp; No personal data collected</footer>
+</main>
+<script>
+const bank={{items|tojson}}, domains={{domains|tojson}}, count={{count}}, limit={{limit}};
+const keys=Object.keys(domains), total=keys.length*count;
+const body=document.getElementById('content'), nav=document.querySelector('nav');
+let items=[], answers=[], start, deadline, interval, elapsed;
+const time=s=>[Math.floor(s/60),s%60].map(n=>String(n).padStart(2,'0')).join(':');
+function shuffle(list){
+  const copy=[...list];
+  for(let i=copy.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [copy[i],copy[j]]=[copy[j],copy[i]];
+  }
+  return copy;
+}
+function page(html,rows,cover=false){
+  document.getElementById('cover').hidden=!cover;
+  document.getElementById('cover').style.display=cover?'block':'none';
+  body.innerHTML=html;
+  nav.replaceChildren();
+  for (const buttons of rows) {
+    const row=document.createElement('div');
+    row.className='row';
+    for(const [name,fn,primary] of buttons){
+      const btn=document.createElement('button');
+      btn.textContent=name;
+      if(primary) btn.className='primary';
+      btn.onclick=fn;
+      row.append(btn);
+    }
+    nav.append(row);
+  }
+  window.scrollTo(0,0);
+}
+function home(){
+  page('<b>16 questions &nbsp; · &nbsp; 16 minutes</b><p>Trace a source, read a map and test a claim against the evidence. No specialist knowledge required.</p><p>Choose one answer per item. Answers lock on selection. The clock keeps running if you leave.</p><small>See your score and review the reasoning behind each answer. This exercise has no standardized IQ score.</small>',
+      [[['Begin test',begin,true]]],true);
+}
+function begin(){
+  items=[1,2].flatMap(t=>shuffle(keys.flatMap(d=>shuffle(bank.filter(q=>q.domain===d && q.tier===t)).slice(0,count/2))));
+  answers=[];
+  start=Date.now();
+  deadline=start+limit*1000;
+  interval=setInterval(tick,250);
+  ask();
+}
+function tick(){
+  if(Date.now()>=deadline) return finish();
+  document.querySelector('time').textContent=time(Math.ceil((deadline-Date.now())/1000))+' remaining';
+}
+function ask(){
+  const i=answers.length, q=items[i], options=shuffle(q.options);
+  const choose=option=>{
+    if(Date.now()>=deadline) return finish();
+    answers.push(option);
+    answers.length===total?finish():ask();
+  };
+  page('<b>'+domains[q.domain][0]+'</b><div class="metric"><small>Question '+(i+1)+' / '+total+'</small><time></time></div><p>'+q.prompt.replaceAll('\n','<br>')+'</p>'+
+      options.map((text,k)=>'<div class="option"><b>'+'ABCD'[k]+'</b>'+text+'</div>').join(''),
+      [options.map((choice,k)=>['ABCD'[k],()=>choose(choice),true]),[['Skip',()=>choose(null)]]]);
+  tick();
+}
+function finish(){
+  clearInterval(interval);
+  elapsed=Math.min(limit,Math.floor((Date.now()-start)/1000));
+  results();
+}
+function results(){
+  const score=Object.fromEntries(keys.map(k=>[k,0]));
+  let n=0;
+  items.forEach((q,i)=>{if(answers[i]===q.options[0]){score[q.domain]++;n++;}});
+  const weak=keys.slice().sort((a,b)=>score[a]-score[b])[0];
+  const skipped=total-answers.filter(Boolean).length;
+  const advice=n===total?'Perfect run. Try a fresh set and explain each choice before selecting it.':
+    skipped>=total/2?'Aim for one minute per item. Skip a difficult item before it slows the next one.':domains[weak][1];
+  page('<h1>'+n+' / '+total+' correct</h1><small>'+Math.round(n*100/total)+'% accuracy &nbsp; · &nbsp; '+time(elapsed)+' elapsed &nbsp; · &nbsp; '+skipped+' unanswered</small><br>'+
+    keys.map(k=>'<div class="metric">'+domains[k][0]+'<b>'+score[k]+' / '+count+'</b></div>').join('')+
+    '<p><b>Practice note</b><br>'+advice+'</p><small>This result describes this sitting only.</small>',
+    [[['Review answers',()=>review(0),true]],[['New test',home]]]);
+}
+function review(i){
+  const q=items[i], row=[];
+  if(i) row.push(['Previous',()=>review(i-1)]);
+  if(i<total-1) row.push(['Next',()=>review(i+1)]);
+  page('<b>Review &nbsp; · &nbsp; '+(i+1)+' / '+total+'</b><p>'+q.prompt.replaceAll('\n','<br>')+'</p><p>Your answer &nbsp; · &nbsp; '+(answers[i]||'Unanswered')+'</p><b>Key &nbsp; · &nbsp; '+q.options[0]+'</b><p>'+q.why+'</p>',[row,[['Back to score',results]]]);
+}
+home();
+</script>
+</html>
