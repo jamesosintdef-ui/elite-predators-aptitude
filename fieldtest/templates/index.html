@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elite Predators · Membership</title>
+<link rel="stylesheet" href="/static/style.css">
+{% if price %}<script defer src="https://checkout.razorpay.com/v1/checkout.js"></script>{% endif %}
+<script defer src="/static/member.js"></script>
+</head>
+<body>
+<main>
+<header><img src="/static/cover.png" width="1200" height="464" alt="Elite Predators · Field Test · Analytical reasoning"></header>
+<section>
+<div class="edition">MEMBERSHIP &nbsp; / &nbsp; VIP</div>
+<h1>Keep a signed record.</h1>
+<p>Each completed Field Test includes a written score and answer review. Members also get a digitally signed PDF with section scores, completion time and a tailored practice note.</p>
+<p class="fine">This is an independent reasoning exercise. The report does not certify IQ or verify identity.</p>
+<div id="receipt" hidden>
+<h2>Membership confirmed</h2>
+<p>Copy the command below and send it privately to the Elite Predators Field Test bot. Your membership starts when you redeem the code. Keep it private.</p>
+<code id="code"></code>
+<button id="copy">Copy command</button>
+</div>
+<div id="checkout">
+{% if price %}
+<div class="plan"><div><b>{{days}} days</b><br><small>One payment · No auto-renewal</small></div><strong>₹{{price}}</strong></div>
+<button id="pay" disabled>Pay ₹{{price}} with UPI</button>
+<p class="fine">Razorpay processes your payment. Return here for your one-time code. This browser can retrieve it for seven days. Keep your order reference for support.</p>
+{% else %}
+<p class="plan">New memberships are currently closed.</p>
+{% endif %}
+</div>
+<div role="status" id="message" aria-live="polite"></div>
+<button hidden id="check">Check payment status</button>
+<small id="reference"></small>
+</section>
+<footer>Elite Predators {% if support %} &nbsp; / &nbsp; Support and refunds &nbsp; {{support}}{% endif %}</footer>
+</main>
+</body>
+</html>
